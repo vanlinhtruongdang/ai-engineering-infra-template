@@ -1,0 +1,29 @@
+# Private local environment overrides (never commit real credentials).
+.env
+.env.local
+.env.*.local
+
+# Agent skill installs and local GitNexus index.
+.agents/skills/
+.claude/skills/
+skills-lock.json
+.gitnexus/
+
+# Local logs, temporary backups, and generated reports.
+logs/
+reports/
+*.log
+*.sql.gz
+
+# Editor and OS files.
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python caches if Copier scripts run locally.
+__pycache__/
+*.py[cod]

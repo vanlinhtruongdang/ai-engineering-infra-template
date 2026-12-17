@@ -1,0 +1,42 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: ${LOG_MAX_SIZE:-10m}
+    max-file: ${LOG_MAX_FILE:-3}
+
+services:
+  redis:
+    image: redis:8.6.10-alpine
+    restart: ${RESTART_POLICY:-unless-stopped}
+    logging: *default-logging
+    command:
+      - sh
+      - -c
+      - >-
+        exec redis-server
+        --appendonly yes
+        --save 60 1
+        --requirepass "$$REDIS_PASSWORD"
+        --maxmemory-policy "${REDIS_MAXMEMORY_POLICY:-noeviction}"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in your env file}
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - infra
+
+volumes:
+  redis_data:
+
+networks:
+  infra:
+    name: ${INFRA_NETWORK_NAME:-infra-template-dev-net}
+    driver: bridge

@@ -1,0 +1,33 @@
+# Shared backing-services foundation.
+# Run with an environment file:
+#   docker compose --env-file .env.dev up -d
+#   docker compose --env-file .env.staging up -d
+#   docker compose --env-file .env.production up -d
+
+include:
+  # stack:postgres:start
+  - stacks/compose.postgres.yml
+  # stack:postgres:end
+  # stack:redis:start
+  - stacks/compose.redis.yml
+  # stack:redis:end
+  # stack:seaweedfs:start
+  - stacks/compose.seaweedfs.yml
+  # stack:seaweedfs:end
+  # stack:qdrant:start
+  - stacks/compose.qdrant.yml
+  # stack:qdrant:end
+  # stack:rabbitmq:start
+  - stacks/compose.rabbitmq.yml
+  # stack:rabbitmq:end
+  # stack:neo4j:start
+  - stacks/compose.neo4j.yml
+  # stack:neo4j:end
+  # stack:langfuse:start
+  - stacks/compose.langfuse.yml
+  # stack:langfuse:end
+
+networks:
+  infra:
+    name: ${INFRA_NETWORK_NAME:-infra-template-dev-net}
+    driver: bridge

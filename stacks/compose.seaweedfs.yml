@@ -1,0 +1,85 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: ${LOG_MAX_SIZE:-10m}
+    max-file: ${LOG_MAX_FILE:-3}
+
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.58
+    restart: ${RESTART_POLICY:-unless-stopped}
+    logging: *default-logging
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mkdir -p /etc/seaweedfs
+        cat <<EOF >/etc/seaweedfs/s3.json
+        {
+          "identities": [
+            {
+              "name": "admin",
+              "credentials": [
+                {
+                  "accessKey": "$$SEAWEEDFS_S3_ACCESS_KEY",
+                  "secretKey": "$$SEAWEEDFS_S3_SECRET_KEY"
+                }
+              ],
+              "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+            }
+          ]
+        }
+        EOF
+        exec weed server \
+          -dir=/data \
+          -ip=seaweedfs \
+          -ip.bind=0.0.0.0 \
+          -filer \
+          -s3 \
+          -s3.port=8333 \
+          -s3.config=/etc/seaweedfs/s3.json \
+          -master.volumeSizeLimitMB="${SEAWEEDFS_VOLUME_SIZE_LIMIT_MB:-1024}" \
+          -volume.max=0
+    environment:
+      SEAWEEDFS_S3_ACCESS_KEY: ${SEAWEEDFS_S3_ACCESS_KEY:?Set SEAWEEDFS_S3_ACCESS_KEY in your env file}
+      SEAWEEDFS_S3_SECRET_KEY: ${SEAWEEDFS_S3_SECRET_KEY:?Set SEAWEEDFS_S3_SECRET_KEY in your env file}
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${SEAWEEDFS_S3_PORT:-8333}:8333"
+      - "${BIND_HOST:-127.0.0.1}:${SEAWEEDFS_FILER_PORT:-8888}:8888"
+      - "${BIND_HOST:-127.0.0.1}:${SEAWEEDFS_MASTER_PORT:-9333}:9333"
+    volumes:
+      - seaweedfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks:
+      - infra
+
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.58
+    restart: "no"
+    logging: *default-logging
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        for bucket in $$(printf '%s' "$$SEAWEEDFS_INIT_BUCKETS" | tr ',' ' '); do
+          [ -n "$$bucket" ] || continue
+          printf 's3.bucket.create -name %s\n' "$$bucket" | weed shell -master=seaweedfs:9333
+        done
+    environment:
+      SEAWEEDFS_INIT_BUCKETS: ${SEAWEEDFS_INIT_BUCKETS:-app-data,langfuse}
+    networks:
+      - infra
+
+volumes:
+  seaweedfs_data:
+
+networks:
+  infra:
+    name: ${INFRA_NETWORK_NAME:-infra-template-dev-net}
+    driver: bridge

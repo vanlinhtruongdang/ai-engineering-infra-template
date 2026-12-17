@@ -1,0 +1,8 @@
+{
+  "analyze": {
+    "name": "infra_template",
+    "pdg": true,
+    "skipAgentsMd": true,
+    "skipSkills": true
+  }
+}

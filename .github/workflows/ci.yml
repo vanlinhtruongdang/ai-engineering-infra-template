@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    # "edited" reruns the checks when the base branch changes.
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The branch ruleset requires the check names "quality" and "stack". A matrix on
+  # either job would rename its check and block every pull request.
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require dev for main pull requests
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: test "$PR_HEAD_REPO" = "$GITHUB_REPOSITORY" && test "$PR_HEAD_REF" = dev
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Commit message and secret checks read the history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Check commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: uvx --from commitizen cz check --rev-range "$BASE_SHA..$HEAD_SHA"
+      - name: Run file hooks
+        run: uvx pre-commit run --all-files --show-diff-on-failure
+      - name: Scan history for secrets
+        run: uvx pre-commit run gitleaks-history --hook-stage manual
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # External sites fail for reasons a pull request cannot fix, so only local links are checked.
+          # .agents/skills is installed per machine and ignored by Git.
+          args: --offline --include-fragments --hidden --no-progress --exclude '/\.agents/skills/' .
+      - name: Run quality gate
+        run: scripts/verify.sh
+      # template-only:start
+      - name: Generate projects across stack combinations and run checks
+        run: tests/scripts/test-copier.sh
+      # template-only:end
+
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Smoke test core backing services
+        run: tests/scripts/test-compose.sh --smoke

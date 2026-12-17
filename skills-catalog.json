@@ -1,0 +1,168 @@
+{
+  "docker-expert": {
+    "skillPath": "skills/docker-expert/SKILL.md",
+    "source": "sickn33/antigravity-awesome-skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/sickn33/antigravity-awesome-skills.git"
+  },
+  "documentation-writer": {
+    "skillPath": "skills/documentation-writer/SKILL.md",
+    "source": "github/awesome-copilot",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/github/awesome-copilot.git"
+  },
+  "docx": {
+    "pluginName": "document-skills",
+    "skillPath": "skills/docx/SKILL.md",
+    "source": "anthropics/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/anthropics/skills.git"
+  },
+  "git-commit": {
+    "skillPath": "skills/git-commit/SKILL.md",
+    "source": "github/awesome-copilot",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/github/awesome-copilot.git"
+  },
+  "gitnexus-cli": {
+    "skillPath": ".claude/skills/gitnexus-cli/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-debugging": {
+    "skillPath": ".claude/skills/gitnexus-debugging/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-exploring": {
+    "skillPath": ".claude/skills/gitnexus-exploring/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-guide": {
+    "skillPath": ".claude/skills/gitnexus-guide/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-impact-analysis": {
+    "skillPath": ".claude/skills/gitnexus-impact-analysis/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-lfg": {
+    "skillPath": ".claude/skills/gitnexus-lfg/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-pdg-query": {
+    "skillPath": ".claude/skills/gitnexus/gitnexus-pdg-query/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-plan": {
+    "skillPath": ".claude/skills/gitnexus-plan/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-pr-swarm-review": {
+    "skillPath": ".claude/skills/gitnexus-pr-swarm-review/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-refactoring": {
+    "skillPath": ".claude/skills/gitnexus-refactoring/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-review": {
+    "skillPath": ".claude/skills/gitnexus-review/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-taint-analysis": {
+    "skillPath": ".claude/skills/gitnexus/gitnexus-taint-analysis/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "gitnexus-work": {
+    "skillPath": ".claude/skills/gitnexus-work/SKILL.md",
+    "source": "abhigyanpatwari/gitnexus",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/abhigyanpatwari/gitnexus.git"
+  },
+  "langfuse": {
+    "skillPath": "skills/langfuse/SKILL.md",
+    "source": "langfuse/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/langfuse/skills.git"
+  },
+  "pdf": {
+    "pluginName": "document-skills",
+    "skillPath": "skills/pdf/SKILL.md",
+    "source": "anthropics/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/anthropics/skills.git"
+  },
+  "ponytail": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "ponytail-audit": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "ponytail-debt": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "ponytail-gain": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "ponytail-help": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "ponytail-review": {
+    "source": "dietrichgebert/ponytail",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/dietrichgebert/ponytail.git"
+  },
+  "pptx": {
+    "pluginName": "document-skills",
+    "skillPath": "skills/pptx/SKILL.md",
+    "source": "anthropics/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/anthropics/skills.git"
+  },
+  "refactor": {
+    "skillPath": "skills/refactor/SKILL.md",
+    "source": "github/awesome-copilot",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/github/awesome-copilot.git"
+  },
+  "xlsx": {
+    "pluginName": "document-skills",
+    "skillPath": "skills/xlsx/SKILL.md",
+    "source": "anthropics/skills",
+    "sourceType": "github",
+    "sourceUrl": "https://github.com/anthropics/skills.git"
+  }
+}
