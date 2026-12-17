@@ -62,6 +62,12 @@ if grep -En 'image:[[:space:]]*[^[:space:]]+:latest([[:space:]]|$)' stacks/compo
   exit 1
 fi
 
+# Ensure RabbitMQ keeps a stable hostname so Mnesia data survives container recreation.
+if [[ -f stacks/compose.rabbitmq.yml ]] && ! grep -Eq '^[[:space:]]+hostname:[[:space:]]*[^[:space:]]+' stacks/compose.rabbitmq.yml; then
+  printf 'stacks/compose.rabbitmq.yml must define a stable hostname.\n' >&2
+  exit 1
+fi
+
 # Validate shell syntax of any init scripts.
 while IFS= read -r -d '' script; do
   bash -n "$script"
@@ -109,5 +115,22 @@ if [[ "$SMOKE" == true ]]; then
     CLICKHOUSE_HTTP_PORT=0 \
     CLICKHOUSE_NATIVE_PORT=0 \
     docker compose --env-file .env.dev up -d --wait --wait-timeout 90 "${smoke_services[@]}"
+
+  if [[ -f stacks/compose.postgres.yml ]]; then
+    printf 'Verifying PostgreSQL init script results (pgvector extension)...\n'
+    COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" INFRA_NETWORK_NAME="$SMOKE_NET" \
+      docker compose --env-file .env.dev exec -T postgres \
+      psql -v ON_ERROR_STOP=1 -tA -U postgres -d app_dev \
+      -c "SELECT extname FROM pg_extension WHERE extname = 'vector';" | grep -qx 'vector'
+
+    if [[ -f stacks/compose.langfuse.yml ]]; then
+      printf 'Verifying PostgreSQL init script created langfuse database...\n'
+      COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" INFRA_NETWORK_NAME="$SMOKE_NET" \
+        docker compose --env-file .env.dev exec -T postgres \
+        psql -v ON_ERROR_STOP=1 -tA -U postgres -d app_dev \
+        -c "SELECT datname FROM pg_database WHERE datname = 'langfuse';" | grep -qx 'langfuse'
+    fi
+  fi
+
   printf 'Live smoke test passed.\n'
 fi

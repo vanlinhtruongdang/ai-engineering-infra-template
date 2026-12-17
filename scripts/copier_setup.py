@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -94,16 +93,26 @@ def strip_marked_blocks(text: str, active_stacks: set[str]) -> str:
     return text
 
 
-def remove_unselected_files(active_stacks: set[str]) -> None:
+def remove_unselected_files(template: Path, active_stacks: set[str]) -> None:
     for stack in ALL_STACKS:
         if stack in active_stacks:
             continue
-        stack_file = Path("stacks") / f"compose.{stack}.yml"
-        if stack_file.exists():
-            stack_file.unlink()
+        for rel_path in (Path("stacks") / f"compose.{stack}.yml",):
+            source = template / rel_path
+            if rel_path.is_file() and source.is_file() and rel_path.read_bytes() == source.read_bytes():
+                rel_path.unlink()
+
         init_dir = Path("init") / stack
-        if init_dir.is_dir():
-            shutil.rmtree(init_dir)
+        template_init_dir = template / init_dir
+        if init_dir.is_dir() and template_init_dir.is_dir():
+            for source_file in template_init_dir.rglob("*"):
+                if not source_file.is_file():
+                    continue
+                target_file = init_dir / source_file.relative_to(template_init_dir)
+                if target_file.is_file() and target_file.read_bytes() == source_file.read_bytes():
+                    target_file.unlink()
+            if not any(init_dir.iterdir()):
+                init_dir.rmdir()
 
     init_root = Path("init")
     if init_root.is_dir() and not any(init_root.iterdir()):
@@ -120,7 +129,7 @@ def main(
     raw_stacks: str,
 ) -> None:
     active_stacks = resolve_stacks(raw_stacks)
-    remove_unselected_files(active_stacks)
+    remove_unselected_files(template, active_stacks)
 
     for source in template.rglob("*"):
         path = source.relative_to(template)
@@ -149,7 +158,8 @@ def main(
             case ".cz.toml":
                 text = replace(text, r'^version = ".*"', 'version = "0.0.0"')
             case "README.md":
-                text = f"# {name}\n\n{description}\n{text[text.index('\n## ') :]}"
+                body = text[text.index("\n## ") :]
+                text = f"# {name}\n\n{description}\n{body}"
             case ".github/CODEOWNERS":
                 text = replace(text, r"^\* @.*", f"* @{owner}")
 
