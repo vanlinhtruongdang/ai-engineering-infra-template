@@ -9,6 +9,9 @@ trap 'rm -rf -- "$TEST_DIR"' EXIT
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
 
+# Ensure copier_setup.py stays compatible with the host Python runtime (e.g., Python 3.10+).
+python3 -m py_compile "$ROOT_DIR/scripts/copier_setup.py"
+
 git clone --quiet "$ROOT_DIR" "$TEST_DIR/template"
 
 run_copy() {
@@ -26,7 +29,7 @@ assert_clean_project() {
   local dir="$1"
   (
     cd "$dir"
-    if grep -rniE 'infra.template|template-only|stack:[a-z]+:(start|end)|vanlinhtruongdang' . \
+    if grep -rniE 'infra.template|template-only|stack:[a-z]+(:(start|end)|[[:space:]]*-->)|vanlinhtruongdang' . \
       --exclude=LICENSE --exclude=.copier-answers.yml; then
       echo "Generated project still contains template markers or names." >&2
       exit 1
@@ -90,10 +93,23 @@ assert_clean_project "$TEST_DIR/all-stacks"
   grep -q '^## v0.1.0 ' CHANGELOG.md
 )
 
-# 5. A file that the user keeps must survive.
-mkdir "$TEST_DIR/existing"
+# 5. Files the user keeps or customizes (including unselected stack dirs) must survive.
+mkdir -p "$TEST_DIR/existing/init/postgres" "$TEST_DIR/existing/stacks"
 echo "mine" > "$TEST_DIR/existing/CHANGELOG.md"
-run_copy "$TEST_DIR/existing" --skip CHANGELOG.md
+echo "-- custom schema" > "$TEST_DIR/existing/init/postgres/99-custom.sql"
+echo "# custom postgres compose" > "$TEST_DIR/existing/stacks/compose.postgres.yml"
+run_copy "$TEST_DIR/existing" --data 'stacks=[redis]' --skip CHANGELOG.md --skip stacks/compose.postgres.yml
 [[ "$(< "$TEST_DIR/existing/CHANGELOG.md")" == "mine" ]]
+[[ "$(< "$TEST_DIR/existing/init/postgres/99-custom.sql")" == "-- custom schema" ]]
+[[ "$(< "$TEST_DIR/existing/stacks/compose.postgres.yml")" == "# custom postgres compose" ]]
+[[ ! -e "$TEST_DIR/existing/init/postgres/01-init.sh" ]]
+
+# 6. Symlinked directories and files must never be traversed or unlinked during cleanup.
+mkdir -p "$TEST_DIR/symlinked/shared" "$TEST_DIR/symlinked/init"
+cp "$ROOT_DIR/init/postgres/01-init.sh" "$TEST_DIR/symlinked/shared/01-init.sh"
+ln -s ../shared "$TEST_DIR/symlinked/init/postgres"
+run_copy "$TEST_DIR/symlinked" --data 'stacks=[redis]' --skip init/postgres/01-init.sh
+[[ -L "$TEST_DIR/symlinked/init/postgres" ]]
+[[ -f "$TEST_DIR/symlinked/shared/01-init.sh" ]]
 
 printf 'All Copier regression checks passed.\n'
