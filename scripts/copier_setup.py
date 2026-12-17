@@ -58,7 +58,7 @@ def strip_marked_blocks(text: str, active_stacks: set[str]) -> str:
 
     if "stack:" in text:
         for stack in ALL_STACKS:
-            if f"stack:{stack}:" not in text:
+            if f"stack:{stack}" not in text:
                 continue
             if stack not in active_stacks:
                 # Remove entire block (YAML/env comment or HTML comment) for unselected stacks.
@@ -68,13 +68,25 @@ def strip_marked_blocks(text: str, active_stacks: set[str]) -> str:
                     text,
                     flags=re.DOTALL,
                 )
+                # Remove single-line inline-marked entries (used inside GFM tables).
+                text = re.sub(
+                    rf"^[^\n]*<!--\s*stack:{stack}\s*-->[^\n]*\n?",
+                    "",
+                    text,
+                    flags=re.MULTILINE,
+                )
             else:
-                # Keep block content, remove only marker lines.
+                # Keep block content, remove only marker lines and inline comments.
                 text = re.sub(
                     rf"^[ \t]*(?:#|<!--)\s*stack:{stack}:(?:start|end)\s*(?:-->)?[ \t]*\n",
                     "",
                     text,
                     flags=re.MULTILINE,
+                )
+                text = re.sub(
+                    rf"[ \t]*<!--\s*stack:{stack}\s*-->",
+                    "",
+                    text,
                 )
 
     # Collapse 3+ consecutive newlines created by removing blocks.

@@ -26,7 +26,7 @@ assert_clean_project() {
   local dir="$1"
   (
     cd "$dir"
-    if grep -rniE 'infra.template|template-only|stack:[a-z]+:(start|end)|vanlinhtruongdang' . \
+    if grep -rniE 'infra.template|template-only|stack:[a-z]+(:(start|end)|[[:space:]]*-->)|vanlinhtruongdang' . \
       --exclude=LICENSE --exclude=.copier-answers.yml; then
       echo "Generated project still contains template markers or names." >&2
       exit 1
