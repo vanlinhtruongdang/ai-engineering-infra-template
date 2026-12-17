@@ -93,29 +93,47 @@ def strip_marked_blocks(text: str, active_stacks: set[str]) -> str:
     return text
 
 
+def _is_owned_unchanged_file(path: Path, source: Path, root: Path) -> bool:
+    if path.is_symlink() or not path.is_file() or not source.is_file():
+        return False
+    # Reject any path traversing a symlinked ancestor outside the destination root.
+    for parent in path.parents:
+        if parent == Path("."):
+            break
+        if parent.is_symlink():
+            return False
+    return path.resolve().is_relative_to(root) and path.read_bytes() == source.read_bytes()
+
+
 def remove_unselected_files(template: Path, active_stacks: set[str]) -> None:
+    root = Path.cwd().resolve()
     for stack in ALL_STACKS:
         if stack in active_stacks:
             continue
-        for rel_path in (Path("stacks") / f"compose.{stack}.yml",):
-            source = template / rel_path
-            if rel_path.is_file() and source.is_file() and rel_path.read_bytes() == source.read_bytes():
-                rel_path.unlink()
+        rel_path = Path("stacks") / f"compose.{stack}.yml"
+        if _is_owned_unchanged_file(rel_path, template / rel_path, root):
+            rel_path.unlink()
 
-        init_dir = Path("init") / stack
+        init_root = Path("init")
+        init_dir = init_root / stack
         template_init_dir = template / init_dir
-        if init_dir.is_dir() and template_init_dir.is_dir():
+        if (
+            not init_root.is_symlink()
+            and not init_dir.is_symlink()
+            and init_dir.is_dir()
+            and template_init_dir.is_dir()
+        ):
             for source_file in template_init_dir.rglob("*"):
                 if not source_file.is_file():
                     continue
                 target_file = init_dir / source_file.relative_to(template_init_dir)
-                if target_file.is_file() and target_file.read_bytes() == source_file.read_bytes():
+                if _is_owned_unchanged_file(target_file, source_file, root):
                     target_file.unlink()
             if not any(init_dir.iterdir()):
                 init_dir.rmdir()
 
     init_root = Path("init")
-    if init_root.is_dir() and not any(init_root.iterdir()):
+    if not init_root.is_symlink() and init_root.is_dir() and not any(init_root.iterdir()):
         init_root.rmdir()
 
 
@@ -131,15 +149,13 @@ def main(
     active_stacks = resolve_stacks(raw_stacks)
     remove_unselected_files(template, active_stacks)
 
+    root = Path.cwd().resolve()
     for source in template.rglob("*"):
         path = source.relative_to(template)
         if path.parts[0] in {".git", "assets"} or path.name == "LICENSE" or not path.is_file():
             continue
-        # Skip files removed as part of unselected stacks.
-        if not path.exists():
-            continue
-        # A file that differs was already there and the user chose to keep it.
-        if path.read_bytes() != source.read_bytes():
+        # Skip files removed as unselected stacks, symlinks, or files the user kept/customized.
+        if not _is_owned_unchanged_file(path, source, root):
             continue
         try:
             original = path.read_text(encoding="utf-8")

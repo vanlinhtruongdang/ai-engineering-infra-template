@@ -119,16 +119,17 @@ if [[ "$SMOKE" == true ]]; then
   if [[ -f stacks/compose.postgres.yml ]]; then
     printf 'Verifying PostgreSQL init script results (pgvector extension)...\n'
     COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" INFRA_NETWORK_NAME="$SMOKE_NET" \
-      docker compose --env-file .env.dev exec -T postgres \
-      psql -v ON_ERROR_STOP=1 -tA -U postgres -d app_dev \
-      -c "SELECT extname FROM pg_extension WHERE extname = 'vector';" | grep -qx 'vector'
+      docker compose --env-file .env.dev exec -T postgres sh -ec \
+      'psql -v ON_ERROR_STOP=1 -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT extname FROM pg_extension WHERE extname = '\''vector'\'';"' \
+      | grep -qx 'vector'
 
     if [[ -f stacks/compose.langfuse.yml ]]; then
       printf 'Verifying PostgreSQL init script created langfuse database...\n'
       COMPOSE_PROJECT_NAME="$SMOKE_PROJECT" INFRA_NETWORK_NAME="$SMOKE_NET" \
-        docker compose --env-file .env.dev exec -T postgres \
-        psql -v ON_ERROR_STOP=1 -tA -U postgres -d app_dev \
-        -c "SELECT datname FROM pg_database WHERE datname = 'langfuse';" | grep -qx 'langfuse'
+        docker compose --env-file .env.dev exec -T postgres sh -ec \
+        'psql -v ON_ERROR_STOP=1 -tA -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v db_name="$LANGFUSE_POSTGRES_DB" <<'\''SQL'\'' | grep -qx "$LANGFUSE_POSTGRES_DB"
+SELECT datname FROM pg_database WHERE datname = :'\''db_name'\'';
+SQL'
     fi
   fi
 

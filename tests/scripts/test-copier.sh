@@ -104,4 +104,12 @@ run_copy "$TEST_DIR/existing" --data 'stacks=[redis]' --skip CHANGELOG.md --skip
 [[ "$(< "$TEST_DIR/existing/stacks/compose.postgres.yml")" == "# custom postgres compose" ]]
 [[ ! -e "$TEST_DIR/existing/init/postgres/01-init.sh" ]]
 
+# 6. Symlinked directories and files must never be traversed or unlinked during cleanup.
+mkdir -p "$TEST_DIR/symlinked/shared" "$TEST_DIR/symlinked/init"
+cp "$ROOT_DIR/init/postgres/01-init.sh" "$TEST_DIR/symlinked/shared/01-init.sh"
+ln -s ../shared "$TEST_DIR/symlinked/init/postgres"
+run_copy "$TEST_DIR/symlinked" --data 'stacks=[redis]' --skip init/postgres/01-init.sh
+[[ -L "$TEST_DIR/symlinked/init/postgres" ]]
+[[ -f "$TEST_DIR/symlinked/shared/01-init.sh" ]]
+
 printf 'All Copier regression checks passed.\n'
