@@ -47,27 +47,13 @@ tests/scripts/test-compose.sh --smoke
 
 | Stack | Compose file | Default host ports (`127.0.0.1`) | Internal address (`infra` network) |
 | --- | --- | --- | --- |
-<!-- stack:postgres:start -->
-| PostgreSQL (`pgvector`) | [`stacks/compose.postgres.yml`](stacks/compose.postgres.yml) | `5432` | `postgres:5432` |
-<!-- stack:postgres:end -->
-<!-- stack:redis:start -->
-| Redis | [`stacks/compose.redis.yml`](stacks/compose.redis.yml) | `6379` | `redis:6379` |
-<!-- stack:redis:end -->
-<!-- stack:seaweedfs:start -->
-| SeaweedFS (S3 API / Filer / Master) | [`stacks/compose.seaweedfs.yml`](stacks/compose.seaweedfs.yml) | `8333`, `8888`, `9333` | `seaweedfs:8333` |
-<!-- stack:seaweedfs:end -->
-<!-- stack:qdrant:start -->
-| Qdrant (HTTP / gRPC) | [`stacks/compose.qdrant.yml`](stacks/compose.qdrant.yml) | `6333`, `6334` | `qdrant:6333`, `qdrant:6334` |
-<!-- stack:qdrant:end -->
-<!-- stack:rabbitmq:start -->
-| RabbitMQ (AMQP / Management UI) | [`stacks/compose.rabbitmq.yml`](stacks/compose.rabbitmq.yml) | `5672`, `15672` | `rabbitmq:5672` |
-<!-- stack:rabbitmq:end -->
-<!-- stack:neo4j:start -->
-| Neo4j (HTTP / Bolt) | [`stacks/compose.neo4j.yml`](stacks/compose.neo4j.yml) | `7474`, `7687` | `neo4j:7687` |
-<!-- stack:neo4j:end -->
-<!-- stack:langfuse:start -->
-| Langfuse + ClickHouse | [`stacks/compose.langfuse.yml`](stacks/compose.langfuse.yml) | `3000`, `8123`, `9000` | `langfuse-web:3000`, `clickhouse:8123` |
-<!-- stack:langfuse:end -->
+| PostgreSQL (`pgvector`) | [`stacks/compose.postgres.yml`](stacks/compose.postgres.yml) | `5432` | `postgres:5432` <!-- stack:postgres --> |
+| Redis | [`stacks/compose.redis.yml`](stacks/compose.redis.yml) | `6379` | `redis:6379` <!-- stack:redis --> |
+| SeaweedFS (S3 API / Filer / Master) | [`stacks/compose.seaweedfs.yml`](stacks/compose.seaweedfs.yml) | `8333`, `8888`, `9333` | `seaweedfs:8333` <!-- stack:seaweedfs --> |
+| Qdrant (HTTP / gRPC) | [`stacks/compose.qdrant.yml`](stacks/compose.qdrant.yml) | `6333`, `6334` | `qdrant:6333`, `qdrant:6334` <!-- stack:qdrant --> |
+| RabbitMQ (AMQP / Management UI) | [`stacks/compose.rabbitmq.yml`](stacks/compose.rabbitmq.yml) | `5672`, `15672` | `rabbitmq:5672` <!-- stack:rabbitmq --> |
+| Neo4j (HTTP / Bolt) | [`stacks/compose.neo4j.yml`](stacks/compose.neo4j.yml) | `7474`, `7687` | `neo4j:7687` <!-- stack:neo4j --> |
+| Langfuse + ClickHouse | [`stacks/compose.langfuse.yml`](stacks/compose.langfuse.yml) | `3000`, `8123`, `9000` | `langfuse-web:3000`, `clickhouse:8123` <!-- stack:langfuse --> |
 
 ## Connect backend and frontend repositories
 

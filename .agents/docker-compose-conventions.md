@@ -59,7 +59,8 @@ Langfuse v3 requires PostgreSQL, Redis (`--maxmemory-policy noeviction`), S3-com
 Files that vary by selected stack use explicit block markers:
 
 - YAML and `.env.*` files: `# stack:<name>:start` and `# stack:<name>:end`
-- Markdown files: `<!-- stack:<name>:start -->` and `<!-- stack:<name>:end -->`
+- Markdown blocks: `<!-- stack:<name>:start -->` and `<!-- stack:<name>:end -->`
+- Markdown table rows: inline `<!-- stack:<name> -->` inside the final cell (standalone comment lines break GFM tables)
 - Template-only sections: `template-only:start` and `template-only:end`
 
 Keep markers balanced and test changes with `tests/scripts/test-copier.sh`.
