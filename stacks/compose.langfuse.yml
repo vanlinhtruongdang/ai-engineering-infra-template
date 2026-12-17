@@ -93,7 +93,7 @@ services:
       - infra
 
   langfuse-web:
-    image: langfuse/langfuse:3.227.1
+    image: langfuse/langfuse:4.95.0
     restart: ${RESTART_POLICY:-unless-stopped}
     logging: *default-logging
     depends_on:
