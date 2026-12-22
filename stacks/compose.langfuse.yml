@@ -5,6 +5,8 @@ x-logging: &default-logging
     max-file: ${LOG_MAX_FILE:-3}
 
 x-langfuse-common-env: &langfuse-common-env
+  # Docker sets HOSTNAME to the container ID, so the servers would not listen on 127.0.0.1 for the healthchecks.
+  HOSTNAME: 0.0.0.0
   DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your env file}@postgres:5432/${LANGFUSE_POSTGRES_DB:-langfuse}
   SALT: ${LANGFUSE_SALT:?Set LANGFUSE_SALT in your env file}
   ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?Set LANGFUSE_ENCRYPTION_KEY in your env file}
@@ -67,7 +69,7 @@ services:
       - infra
 
   langfuse-worker:
-    image: langfuse/langfuse-worker:4.97.0
+    image: langfuse/langfuse-worker:4.101.0
     restart: ${RESTART_POLICY:-unless-stopped}
     logging: *default-logging
     depends_on:
@@ -93,7 +95,7 @@ services:
       - infra
 
   langfuse-web:
-    image: langfuse/langfuse:4.97.0
+    image: langfuse/langfuse:4.101.0
     restart: ${RESTART_POLICY:-unless-stopped}
     logging: *default-logging
     depends_on:

@@ -48,7 +48,7 @@ Services reach each other by Compose service name (`postgres:5432`, `redis:6379`
 
 ## Langfuse dependency rule
 
-Langfuse v3 requires PostgreSQL, Redis (`--maxmemory-policy noeviction`), S3-compatible object storage (SeaweedFS), and ClickHouse.
+Langfuse v4 requires PostgreSQL, Redis (`--maxmemory-policy noeviction`), S3-compatible object storage (SeaweedFS), and ClickHouse.
 
 - In this template, `stacks/compose.langfuse.yml` runs dedicated `clickhouse`, `langfuse-worker`, and `langfuse-web` containers while sharing `postgres` (with a separate `LANGFUSE_POSTGRES_DB` database), `redis`, and `seaweedfs` (with a dedicated `LANGFUSE_S3_BUCKET` bucket initialized by `seaweedfs-init`).
 - When a user selects `langfuse` in Copier, `scripts/copier_setup.py` automatically includes `postgres`, `redis`, and `seaweedfs`.
