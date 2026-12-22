@@ -90,6 +90,9 @@ if [[ "$SMOKE" == true ]]; then
       smoke_services+=("$svc")
     fi
   done
+  if [[ -f stacks/compose.langfuse.yml ]]; then
+    smoke_services+=(langfuse-web langfuse-worker)
+  fi
   if (( ${#smoke_services[@]} == 0 )); then
     # Fall back to the first service defined in compose.yml.
     first_svc="$(docker compose --env-file .env.dev config --services | head -n 1)"
@@ -114,7 +117,7 @@ if [[ "$SMOKE" == true ]]; then
     LANGFUSE_PORT=0 \
     CLICKHOUSE_HTTP_PORT=0 \
     CLICKHOUSE_NATIVE_PORT=0 \
-    docker compose --env-file .env.dev up -d --wait --wait-timeout 90 "${smoke_services[@]}"
+    docker compose --env-file .env.dev up -d --wait --wait-timeout 180 "${smoke_services[@]}"
 
   if [[ -f stacks/compose.postgres.yml ]]; then
     printf 'Verifying PostgreSQL init script results (pgvector extension)...\n'
