@@ -56,7 +56,8 @@ Internal URLs for containerized backend/frontend services attached to `${INFRA_N
 - **Neo4j**: Bolt `bolt://neo4j:7687`, HTTP Browser `http://127.0.0.1:${NEO4J_HTTP_PORT}`.
 <!-- stack:neo4j:end -->
 <!-- stack:langfuse:start -->
-- **Langfuse v3**: UI & ingestion `http://langfuse-web:3000` (host `http://127.0.0.1:${LANGFUSE_PORT}`).
+- **Langfuse v4**: UI & ingestion `http://langfuse-web:3000` (host `http://127.0.0.1:${LANGFUSE_PORT}`).
   - Runs dedicated `clickhouse`, `langfuse-worker`, and `langfuse-web` containers while sharing `postgres` (separate `${LANGFUSE_POSTGRES_DB}` database), `redis`, and `seaweedfs` (dedicated `${LANGFUSE_S3_BUCKET}` bucket).
-  - Kept on Langfuse v3 (`3.227.1`) for broad compatibility with current Python/TypeScript/OTel SDKs without mandatory AI Gateway keys. Plan a dedicated upgrade if moving to Langfuse v4 (`events_only` write mode and AI Gateway secrets).
+  - Runs in the v4 default `events_only` write mode without the optional AI Gateway. It accepts traces through OpenTelemetry, so use a current Langfuse SDK: Python SDK v2 and JS/TS SDK v3 or older are rejected.
+  - Before moving an existing Langfuse v3 database to this version, follow the [v3 to v4 upgrade guide](https://langfuse.com/self-hosting/upgrade/upgrade-guides/upgrade-v3-to-v4).
 <!-- stack:langfuse:end -->

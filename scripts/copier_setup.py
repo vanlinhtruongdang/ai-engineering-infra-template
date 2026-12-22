@@ -16,7 +16,7 @@ ALL_STACKS = (
     "langfuse",
 )
 
-# Langfuse v3 requires PostgreSQL, Redis, and S3-compatible storage (SeaweedFS).
+# Langfuse v4 requires PostgreSQL, Redis, and S3-compatible storage (SeaweedFS).
 STACK_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "langfuse": ("postgres", "redis", "seaweedfs"),
 }

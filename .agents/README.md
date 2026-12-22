@@ -5,7 +5,7 @@ This directory is the repository's coding and writing harness. It gives an agent
 ## What this template currently contains
 
 - `compose.yml` defines the shared bridge network (`${INFRA_NETWORK_NAME}`) and includes modular backing-service files from `stacks/`.
-- `stacks/` contains pinned, standalone-valid Compose definitions for `postgres` (pgvector), `redis`, `seaweedfs` (S3-compatible), `qdrant`, `rabbitmq`, `neo4j`, and `langfuse` (v3 with ClickHouse, sharing Postgres, Redis, and SeaweedFS).
+- `stacks/` contains pinned, standalone-valid Compose definitions for `postgres` (pgvector), `redis`, `seaweedfs` (S3-compatible), `qdrant`, `rabbitmq`, `neo4j`, and `langfuse` (v4 with ClickHouse, sharing Postgres, Redis, and SeaweedFS).
 - `init/postgres/` holds first-boot PostgreSQL initialization scripts (enables `pgvector` and creates the dedicated Langfuse database when configured).
 - `.env.example`, `.env.dev`, `.env.staging`, and `.env.production` define environment-specific Compose project names, network names, ports, restart policies, and credential placeholders.
 - `scripts/verify.sh`, `tests/scripts/test-compose.sh`, `tests/scripts/test-install-skills.sh`, and `.github/workflows/ci.yml` define the actual quality gates.
