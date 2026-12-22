@@ -1,3 +1,10 @@
+## v0.1.2 (2026-12-22)
+
+### Fix
+
+- **langfuse**: start on current ClickHouse and pass healthchecks (Langfuse 4.101.0). An installation that already failed at ClickHouse migration 0048 needs `migrate ... force 47` first, as described in [langfuse/langfuse#21942](https://github.com/langfuse/langfuse/pull/21942).
+- **docs**: describe the Langfuse v4 stack, which rejects Python SDK v2 and JS/TS SDK v3 or older
+
 ## v0.1.1 (2026-12-17)
 
 ### Fix
