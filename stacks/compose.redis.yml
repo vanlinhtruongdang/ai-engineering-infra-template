@@ -6,7 +6,7 @@ x-logging: &default-logging
 
 services:
   redis:
-    image: redis:8.12.1-alpine
+    image: redis:8.12.2-alpine
     restart: ${RESTART_POLICY:-unless-stopped}
     logging: *default-logging
     command:
