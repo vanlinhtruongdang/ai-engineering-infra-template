@@ -6,7 +6,7 @@ x-logging: &default-logging
 
 services:
   seaweedfs:
-    image: chrislusf/seaweedfs:4.58
+    image: chrislusf/seaweedfs:4.59
     restart: ${RESTART_POLICY:-unless-stopped}
     logging: *default-logging
     entrypoint: ["/bin/sh", "-ec"]
@@ -58,7 +58,7 @@ services:
       - infra
 
   seaweedfs-init:
-    image: chrislusf/seaweedfs:4.58
+    image: chrislusf/seaweedfs:4.59
     restart: "no"
     logging: *default-logging
     depends_on:
